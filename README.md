@@ -52,7 +52,7 @@ Known opcodes (byte 1 after `04`):
 | `02` | end / apply | confirmed in driver |
 | `13` | lighting mode (next packet: mode, R, G, B, …, [8]=colorful, [9]=brightness, [10]=speed, [11]=direction, [14..15]=`AA 55`) | implemented |
 | `f0` | sent after lighting change | implemented |
-| `28` | clock sync (next packet: `00 slot 5A YY MM DD hh mm ss 00 DOW`) | implemented |
+| `28` | clock sync (next packet: `00 slot 5A YY MM DD hh mm ss 00 DOW`) | **verified on hardware** |
 | `72` | screen upload (`[2]`=slot, `[8..9]`=page count LE), then N×4096 B pages | implemented |
 | `17` | system settings (Win-lock, Alt+F4/Alt+Tab lock, response time, sleep) | layout partly known |
 | `15`, `19` | key mapping / Fn layer (probably) | not decoded |
