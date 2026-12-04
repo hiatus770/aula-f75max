@@ -21,12 +21,39 @@ The keyboard must be connected by **USB cable**.
 ```sh
 ./aula.py find                       # show hidraw nodes
 ./aula.py -v time                    # sync screen clock (-v dumps packets)
-./aula.py light 11 -b 5 -s 3         # backlight mode 11, brightness 5, speed 3
+./aula.py light ripple -b 5 -s 3     # backlight effect by name (or id), brightness 5, speed 3
 ./aula.py light 1 -c ff0000          # mode 1, solid red
 ./aula.py screen my.gif              # upload GIF/image to the screen
 ./aula.py screen my.gif --swap       # if colours look wrong (RGB565 byte order)
 ./aula.py raw "04 13 00 00 00 00 00 00 01"   # send raw command packets
 ```
+
+### Lighting modes (verified on hardware)
+
+| Id | Name | Effect |
+|---|---|---|
+| 0 | `off` | backlight off |
+| 1 | `static` | static rainbow |
+| 2 | `single-on` | reactive: typed key lights up |
+| 3 | `static2` | static rainbow (second variant) |
+| 4 | `raindrops` | raindrops / moving rainbow |
+| 5 | `sparkle` | random keys flash random colours |
+| 6 | `colourful` | moving rainbow |
+| 7 | `breath` | single-colour breathing (red by default) |
+| 8 | `spectrum` | rainbow breathing |
+| 9 | `outward` | rainbow spreading from the centre |
+| 10 | `wave-down` | rainbow wave top to bottom |
+| 11 | `default` | factory default effect |
+| 12 | `pinwheel` | rotating rainbow pinwheel |
+| 13 | `row` | reactive: typed key lights up its row |
+| 14 | `scatter` | reactive: rainbow scatters around the typed key |
+| 15 | `ripple` | reactive: colour ripple from the typed key |
+| 16 | `shoot` | lines shooting left to right |
+| 17 | `wave` | wave |
+| 18 | `flow` | moving wave |
+| 19 | `gradient` | rainbow gradient |
+
+Ids above 19 are ignored (the keyboard keeps the previous effect).
 
 Win/Mac mode is not a driver setting; use the keyboard combo **Fn+W** (Windows) / **Fn+E** (Mac).
 
@@ -50,7 +77,7 @@ Known opcodes (byte 1 after `04`):
 |---|---|---|
 | `18` | begin transaction | confirmed in driver |
 | `02` | end / apply | confirmed in driver |
-| `13` | lighting mode (next packet: mode, R, G, B, …, [8]=colorful, [9]=brightness, [10]=speed, [11]=direction, [14..15]=`AA 55`) | implemented |
+| `13` | lighting mode (next packet: mode, R, G, B, …, [8]=colorful, [9]=brightness, [10]=speed, [11]=direction, [14..15]=`AA 55`) | **verified on hardware** |
 | `f0` | sent after lighting change | implemented |
 | `28` | clock sync (next packet: `00 slot 5A YY MM DD hh mm ss 00 DOW`) | **verified on hardware** |
 | `72` | screen upload (`[2]`=slot, `[8..9]`=page count LE), then N×4096 B pages | implemented |
@@ -64,5 +91,4 @@ then frames as 128×128 RGB565, padded with `FF` to a multiple of 4096.
 ## Unverified
 
 - RGB565 byte order (`--swap`)
-- Mapping of lighting mode numbers to effect names
 - Position of the ACK byte in command replies

@@ -29,6 +29,39 @@ GIF_HEADER = 256           # gif_headlength
 GIF_MAX_FRAMES = 255
 PAGE = 4096
 
+# Lighting mode ids, named from observation on real hardware (default firmware mode is 11).
+MODES = {
+    'off': 0,          # backlight off
+    'static': 1,       # static rainbow
+    'single-on': 2,    # reactive: typed key lights up
+    'static2': 3,      # static rainbow (second variant)
+    'raindrops': 4,    # raindrops / moving rainbow
+    'sparkle': 5,      # random keys flash random colours
+    'colourful': 6,    # moving rainbow
+    'breath': 7,       # single-colour breathing (red by default)
+    'spectrum': 8,     # rainbow breathing
+    'outward': 9,      # rainbow spreading from the centre
+    'wave-down': 10,   # rainbow wave top to bottom
+    'default': 11,     # factory default effect
+    'pinwheel': 12,    # rotating rainbow pinwheel
+    'row': 13,         # reactive: typed key lights up its row
+    'scatter': 14,     # reactive: rainbow scatters around the typed key
+    'ripple': 15,      # reactive: colour ripple from the typed key
+    'shoot': 16,       # lines shooting left to right
+    'wave': 17,        # wave
+    'flow': 18,        # moving wave
+    'gradient': 19,    # rainbow gradient
+}
+
+
+def parse_mode(s):
+    if s.isdigit():
+        return int(s)
+    try:
+        return MODES[s.lower()]
+    except KeyError:
+        raise argparse.ArgumentTypeError(f'unknown mode {s!r}; use 0-19 or one of: {", ".join(MODES)}')
+
 
 def _ioc(dir_, nr, size):
     return (dir_ << 30) | (size << 16) | (ord('H') << 8) | nr
@@ -195,7 +228,7 @@ def main():
     t.add_argument('--slot', type=int, default=1)
 
     l = sub.add_parser('light', help='set backlight mode')
-    l.add_argument('mode', type=int, help='mode id (0 = off; default is 11)')
+    l.add_argument('mode', type=parse_mode, help='mode name or id 0-19: ' + ', '.join(MODES))
     l.add_argument('-b', '--brightness', type=int, default=5, help='0-5')
     l.add_argument('-s', '--speed', type=int, default=3, help='0-5')
     l.add_argument('-d', '--direction', type=int, default=0)
